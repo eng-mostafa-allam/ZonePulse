@@ -132,7 +132,10 @@ ZonePulse/
 ├── server.py                              # FastAPI backend, scoring, dew-point & routing logic
 ├── admin.html                             # Operator dashboard (HTML5 Canvas floorplan & inspector)
 ├── tourist.html                           # Mobile-first bilingual (EN/AR) QR visitor guide
-├── pitch.html                             # Interactive side-by-side demo hub
+├── pitch.html                             # Side-by-side interactive demo hub
+├── firmware/
+│   └── zonepulse_node/
+│       └── zonepulse_node.ino             # ESP32 + DHT22 passive BLE scan & telemetry sketch
 ├── requirements.txt                       # Python dependencies
 ├── PROPOSAL.md                            # Full hackathon project proposal
 ├── ZonePulse_Hackathon_Submission.pptx    # Submission pitch deck
