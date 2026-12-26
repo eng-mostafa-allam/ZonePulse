@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZonePulse — عرض الفكرة والديمو الحي للفريق</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #e4e7ec;
+      --ink: #101828;
+      --ink-2: #475467;
+      --muted: #667085;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand small {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 12px;
+      margin-right: 4px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+    }
+
+    .quick-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      transition: background 0.15s;
+    }
+
+    .btn:hover { background: var(--subtle); }
+    .btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-dark:hover { background: #1d2939; }
+    .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-red:hover { background: #b91c1c; }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 26px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero p {
+      color: var(--ink-2);
+      font-size: 15.5px;
+      max-width: 820px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .quick-links { display: none; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li { color: var(--ink-2); font-size: 14.5px; }
+    .card ul { padding-right: 18px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+
+    .badge-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--ink); margin-bottom: 2px; }
+    .stat-lbl { font-size: 13px; color: var(--muted); }
+
+    /* Pipeline */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+    @media (max-width: 900px) { .pipeline { grid-template-columns: 1fr; } }
+
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+    }
+    .pipe-step .step-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .pipe-step h4 { font-size: 15px; margin-bottom: 6px; }
+    .pipe-step p { font-size: 13.5px; color: var(--ink-2); }
+
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+    .callout-green { background: var(--green-soft); border-color: #bbf7d0; color: #166534; }
+    .callout-amber { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+
+    /* Live Demo Embed */
+    .demo-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .demo-frames {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) { .demo-frames { grid-template-columns: 1fr; } }
+
+    .frame-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .frame-head {
+      padding: 10px 14px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .frame-box iframe {
+      width: 100%;
+      height: 700px;
+      border: none;
+      display: block;
+    }
+
+    .phone-frame {
+      border: 6px solid #1e293b;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 10px 25px rgba(16, 24, 40, 0.10);
+    }
+
+    /* Q&A */
+    .qa-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    .qa-q { font-weight: 700; font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+    .qa-a { color: var(--ink-2); font-size: 14.5px; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      direction: ltr;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="14" height="14" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1.5L11 10.5H1L6 1.5Z" stroke="white" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span>ZonePulse</span>
+        <small>هاكاثون جامعة بنها · السياحة الذكية 2027</small>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="showTab('idea', this)">1. الفكرة في دقيقة</button>
+        <button class="tab-btn" onclick="showTab('arch', this)">2. ازاي شغال؟</button>
+        <button class="tab-btn" onclick="showTab('demo', this)">3. الديمو الحي (Live)</button>
+        <button class="tab-btn" onclick="showTab('team', this)">4. تقسيم التيم</button>
+        <button class="tab-btn" onclick="showTab('qa', this)">5. أسئلة التحكيم</button>
+      </nav>
+
+      <div class="quick-links">
+        <a class="btn" href="/admin" id="lnkAdmin" target="_blank">لوحة الإدارة</a>
+        <a class="btn btn-dark" href="/tourist" id="lnkTourist" target="_blank">تطبيق السائح</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TAB 1: IDEA -->
+    <section id="tab-idea" class="panel active">
+      <div class="hero">
+        <span class="tag">Smart Tourism &amp; Cultural Heritage · Track: Location-Based Services</span>
+        <h1>رادار ذكي للزحام والمناخ الداخلي للمتاحف والمواقع الأثرية</h1>
+        <p>
+          بدل ما السائح يدخل قاعة مقفولة يتفاجئ بزحام وحر ورطوبة، وبدل ما نركب كاميرات غالية أو نحفر في حوائط أثرية:
+          بنحط جهاز صغير تكلفته حوالي <strong>650 جنيه</strong> في كل قاعة (<code>ESP32 + DHT22</code>)،
+          بيقيس <strong>كثافة الزحام بدون اختراق خصوصية</strong> + <strong>الحرارة والرطوبة ونقطة الندى</strong>،
+          ويوجه الإدارة والمرشدين والسياح (عن طريق QR على التذكرة) للقاعات الأهدى والأبرد لحظياً.
+        </p>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-val">~650 ج.م</div>
+          <div class="stat-lbl">تكلفة الوحدة الواحدة (Prototype)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0 كاميرات</div>
+          <div class="stat-lbl">خصوصية كاملة · متوافق مع القانون 151</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0 تحميل</div>
+          <div class="stat-lbl">السائح يمسح QR التذكرة فقط</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">حماية الآثار</div>
+          <div class="stat-lbl">تنبيه رطوبة ونقطة ندى لكل نوع أثر</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="badge-num">!</span> المشكلة الحقيقية على أرض الواقع</h3>
+          <ul>
+            <li><strong>تجربة السائح:</strong> الأفواج السياحية بتتجمع في قاعات مشهورة (زي توت عنخ آمون أو حجرات الأهرامات) فجأة، فتبقى زحمة وحر وخنقة، بينما قاعات تانية جميلة فاضية تماماً.</li>
+            <li><strong>تدمير الآثار ببطء:</strong> نفس الناس داخل القاعات المغلقة بيرفع الرطوبة النسبية (RH) والحرارة، وده بيسبب تكثف وتلف للأصباغ والبردي والخشب المذهب.</li>
+            <li><strong>عجز الحلول الحالية:</strong> Google Maps بيديك زحمة المبنى كله من بره بس. الكاميرات غالية وممنوع تخرّم حوائط أثرية عشانها ومرفوضة لخصوصية الزوار.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><span class="badge-num">✓</span> الحل بتاعنا ليه يكسب المركز الأول؟</h3>
+          <ul>
+            <li><strong>مشكلة مزدوجة بحل واحد:</strong> بنحسن راحة السائح <em>وفي نفس الوقت</em> بنحمي الآثار (Conservation Risk) — ده بالظبط اللي لجنة "السياحة والتراث الثقافي" عايزاه.</li>
+            <li><strong>هاردوير حقيقي شغال على الترابيزة:</strong> مش مجرد فكرة على ورق ولا شات بوت — لجنة التحكيم هتشوف سنسور حقيقي بيعد موبايلاتهم وبيحس بالحرارة لايف.</li>
+            <li><strong>توزيع ذكي يمنع التكدس:</strong> السيرفر مش بيبعت كل السياح لنفس القاعة الفاضية؛ بيوزع الاقتراحات تلقائياً على أكتر من قاعة هادية حسب السعة المتاحة.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ARCHITECTURE -->
+    <section id="tab-arch" class="panel">
+      <div class="hero">
+        <span class="tag">الهندسة بدون تعقيد ولا مبالغات</span>
+        <h1>ازاي السيستم شغال من السنسور لحد موبايل السائح؟</h1>
+        <p>كل خطوة هنا حقيقية وقابلة للتنفيذ في الهاكاثون، وبدون أي تناقض بين الخصوصية والشغل التقني.</p>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="step-kicker">1 · Edge Hardware</div>
+          <h4>ESP32 + DHT22</h4>
+          <p>بيعمل مسح سلبي لإشارات <code>BLE</code> و <code>Wi-Fi</code> القريبة (بدون اتصال)، ويقيس الحرارة والرطوبة، ويفلتر الأجهزة اللي بره الأوضة بقوة الإشارة (<code>RSSI</code>).</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-kicker">2 · Privacy on Chip</div>
+          <h4>تشفير مؤقت في الـ RAM</h4>
+          <p>أي عنوان جهاز بيتعمله Hash مؤقت في الرام لمدة 12 ثانية بس عشان مايتعدش مرتين، ويتمسح فوراً. اللي بيطلع للسيرفر <strong>رقم إجمالي فقط</strong>.</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-kicker">3 · FastAPI Backend</div>
+          <h4>حساب الضغط ونقطة الندى</h4>
+          <p>بيحسب نسبة الإشغال مقارنة بسعة القاعة، ويحسب <strong>نقطة الندى (Dew Point)</strong> وحد الرطوبة الآمن لكل نوع أثر (البردي والمومياوات أشد حساسية من الحجر).</p>
+        </div>
+        <div class="pipe-step">
+          <div class="step-kicker">4 · Two Web Apps</div>
+          <h4>الإدارة + QR السائح</h4>
+          <p>شاشة للأمن والمرشدين فيها خريطة حرارية ومسارات تحويل، وصفحة خفيفة (&lt;150KB) للسائح يفتحها من QR التذكرة بالعربي والإنجليزي.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-green">
+        <strong>نقطة مهمة للتيم (أمانة علمية قدام التحكيم):</strong>
+        إحنا بنقدّم الرقم كـ <strong>تقدير كثافة (Estimated Occupancy Index)</strong> مش عداد تذاكر دقيق 100% — لأن الموبايلات الحديثة بتغير الـ MAC Address، والـ BLE advertising أكثر ثباتاً من Wi-Fi probes. بنعاير الرقم بمعامل موقع <code>k</code> عشان نحدد مستوى القاعة (هادئة / متوسطة / مزدحمة). الصراحة دي بتخلي اللجنة تحترم الفريق جداً.
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>تشغيل الـ ESP32 براديو واحد (Duty Cycle):</strong>
+        بما إن الـ ESP32 فيه راديو 2.4GHz واحد بس، بنقسم الدورة لـ: <strong>10–12 ثانية مسح</strong> ← <strong>2 ثانية اتصال بالـ Wi-Fi ورفع JSON</strong> ← <strong>مسح الرام وراحة</strong>. تحديث كل 15 ثانية مثالي جداً لحركة السياح.
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE DEMO -->
+    <section id="tab-demo" class="panel">
+      <div class="demo-toolbar">
+        <div>
+          <strong>جرّب السيستم قدام التيم دلوقتي:</strong>
+          <span style="color:var(--muted); font-size:13.5px; margin-right:6px;">اضغط "اعمل زحمة" وشوف خريطة الإدارة وموبايل السائح بيتغيروا في نفس اللحظة!</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-red" onclick="demoSpike()">🔥 اعمل زحمة مفاجئة (Simulate Rush)</button>
+          <button class="btn" onclick="demoReset()">↺ رجّع الوضع الطبيعي</button>
+        </div>
+      </div>
+
+      <div class="demo-frames">
+        <div class="frame-box">
+          <div class="frame-head">
+            <span>لوحة الإدارة والمرشدين (Admin Operations)</span>
+            <a href="/admin" id="demoAdminLink" target="_blank" style="color:var(--accent); text-decoration:none;">فتح في تبويب مستقل ↗</a>
+          </div>
+          <iframe id="adminFrame" src="admin.html"></iframe>
+        </div>
+
+        <div class="phone-frame">
+          <div class="frame-head">
+            <span>موبايل السائح (Ticket QR App)</span>
+            <a href="/tourist" id="demoTouristLink" target="_blank" style="color:var(--accent); text-decoration:none;">فتح ↗</a>
+          </div>
+          <iframe id="touristFrame" src="tourist.html"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEAM ROLES -->
+    <section id="tab-team" class="panel">
+      <div class="hero">
+        <span class="tag">خطة الشغل والتقديم قبل 31 ديسمبر</span>
+        <h1>توزيع المهام على الفريق (2 إلى 5 أفراد)</h1>
+        <p>عشان التقديم بيقفل آخر الشهر، مطلوب مننا الأول نجهز ملخص الفكرة والـ Architecture ونقدم فورم التسجيل، وبعدها نبني نموذج الـ ESP32 الحقيقي للتجربة قدام اللجنة.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="badge-num">1</span> مسؤول الهاردوير (Embedded / IoT)</h3>
+          <ul>
+            <li>شراء قطعة <code>ESP32 DevKit</code> + حساس <code>DHT22</code> + أسلاك + علبة صغيرة (~650 جنيه).</li>
+            <li>كتابة كود Arduino/ESP-IDF بيعمل BLE Scan + قراءة DHT22 + إرسال HTTP POST للسيرفر كل 15 ثانية.</li>
+            <li>معايرة حد الـ RSSI (مثلاً <code>-68 dBm</code>) وتجربة الموبايلات على الترابيزة.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><span class="badge-num">2</span> مسؤول الباك إند والبيانات (Backend / Analytics)</h3>
+          <ul>
+            <li>تطوير سيرفر <code>server.py</code> (FastAPI جاهز حالياً وممكن نضيفله SQLite لحفظ التاريخ).</li>
+            <li>ضبط معادلة الـ Stress Score، نقطة الندى (Dew Point)، وتوزيع توصيات السياح بدون تكدس.</li>
+            <li>إضافة صفحة إحصائيات يومية (أوقات الذروة) لتقوية محور Tourism Data Analytics.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><span class="badge-num">3</span> مسؤول الواجهات (Frontend / UX)</h3>
+          <ul>
+            <li>تخصيص خريطة القاعات في <code>admin.html</code> و <code>tourist.html</code> وتجربتها على الموبايل بالـ QR Code الحقيقي.</li>
+            <li>تجهيز وضع الديمو السلس (التبديل بين السنسور الحقيقي والمحاكاة لباقي القاعات).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><span class="badge-num">4</span> مسؤول العرض والبحث الأثري (Pitch &amp; Impact)</h3>
+          <ul>
+            <li>تجميع أرقام حقيقية عن معايير الرطوبة والحرارة الآمنة للآثار (ICOM / UNESCO guidelines: 45–55% RH للبردي والمواد العضوية).</li>
+            <li>تجهيز Pitch Deck من 7 سلايدز ونموذج التكلفة والعائد (Business Model لوزارة السياحة والمتاحف).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Q&A -->
+    <section id="tab-qa" class="panel">
+      <div class="hero">
+        <span class="tag">أصعب الأسئلة اللي اللجنة هتسألها</span>
+        <h1>إجابات واضحة ومقنعة (بدون كلام مبالغ فيه)</h1>
+        <p>لو كل واحد في التيم حفظ الـ 6 نقط دول، مفيش سؤال في التحكيم هيوقفكم.</p>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">1. الموبايلات الحديثة بتغير الـ MAC Address ومش بتبعت Wi-Fi Probes طول الوقت — إزاي العد هيبقى صح؟</div>
+        <div class="qa-a">إحنا بنعتمد أساساً على مسح الـ <strong>BLE Advertising</strong> (الساعات، السماعات، إشارات iOS/Android القريبة) بجانب الـ Wi-Fi في نافذة زمنية قصيرة (12 ثانية)، وبنعاير الرقم بمعامل موقع <code>k</code> ضد عدّ يدوي حقيقي. هدفنا <strong>مؤشر كثافة لحظي</strong> (هادئ / متوسط / مزدحم) لتوجيه الحركة وحماية الآثار، مش عداد تذاكر بدقة فرد واحد.</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">2. إزاي بتفصلوا الناس اللي جوه القاعة عن الناس اللي ماشيين في الممر بره؟</div>
+        <div class="qa-a">بطبقتين عمليتين: أولاً بنحط الجهاز في عمق القاعة بعيد عن الباب وبنقيس قوة الإشارة (<code>RSSI</code>) عند العتبة ونرفض أي إشارة أضعف منها. ثانياً حوائط المتاحف والمواقع الأثرية سميكة جداً فبتضعف إشارة 2.4GHz طبيعياً بمقدار 15 إلى 30 dBm.</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">3. إزاي بتضمنوا الخصوصية ومفيش مخالفة لقانون حماية البيانات؟</div>
+        <div class="qa-a">الجهاز ما بيقراش أي بيانات شخصية ولا بيتصل بموبايل الزائر ولا بيخزن أي MAC Address. العنوان بيتشفر بـ Hash عشوائي في الـ RAM لمدة 12 ثانية بس ويتمسح، والباكيت اللي بتتبعت للسيرفر فيها رقم إجمالي وحرارة ورطوبة فقط. ده متوافق تماماً مع القانون المصري رقم 151 لسنة 2020.</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">4. لو جوه هرم أو مقبرة مفيهاش Wi-Fi ولا شبكة موبايل، الجهاز هيبعت الداتا إزاي؟</div>
+        <div class="qa-a">الأجهزة جوه الممر بتبعت لبعضها عبر بروتوكول <strong>ESP-NOW</strong> أو <strong>LoRa</strong> (مسافات طويلة وبدون راوتر) لحد جهاز Gateway واحد عند المدخل متوصل بالإنترنت. والسائح بيشوف حالة القاعة على موبايله قبل ما ينزل.</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">5. لو كل السياح شافوا نفس القاعة الفاضية على الموبايل وراحوها مرة واحدة (Herd Effect)؟</div>
+        <div class="qa-a">السيرفر عندنا بيدي كل زائر فتح الـ QR ترشيح موزّع (Load-Balanced) من بين أفضل القاعات الهادئة المتاحة، ومع أي زيادة في الإشغال بيبعد التوجيه أوتوماتيك للقاعات التانية.</div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">6. ليه ما نستخدمش كاميرات AI موجودة أصلاً؟</div>
+        <div class="qa-a">الكاميرات تكلفتها أضعاف، بتحتاج سيرفرات معالجة قوية وتمديد كابلات (ممنوع في الآثار)، بتضعف في القاعات المظلمة، وبتعمل مشاكل خصوصية، والأهم إنها <strong>ما بتقيسش الحرارة والرطوبة ونقطة الندى</strong> اللي بتحمي الأثر.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const isHttp = window.location.protocol.startsWith('http');
+    if (isHttp) {
+      document.getElementById('adminFrame').src = '/admin';
+      document.getElementById('touristFrame').src = '/tourist';
+    } else {
+      document.getElementById('lnkAdmin').href = 'admin.html';
+      document.getElementById('lnkTourist').href = 'tourist.html';
+      document.getElementById('demoAdminLink').href = 'admin.html';
+      document.getElementById('demoTouristLink').href = 'tourist.html';
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function demoSpike() {
+      if (isHttp) {
+        try {
+          await fetch('/api/admin/spike', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        } catch {}
+      } else {
+        const af = document.getElementById('adminFrame').contentWindow;
+        if (af && af.triggerSpike) af.triggerSpike();
+      }
+    }
+
+    async function demoReset() {
+      if (isHttp) {
+        try {
+          await fetch('/api/admin/reset', { method: 'POST' });
+        } catch {}
+      } else {
+        const af = document.getElementById('adminFrame').contentWindow;
+        if (af && af.resetAll) af.resetAll();
+      }
+    }
+  </script>
+</body>
+</html>

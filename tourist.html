@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZonePulse Visitor Guide — Museum East Wing</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --border: #e4e7ec;
+      --ink: #101828;
+      --ink-secondary: #475467;
+      --ink-muted: #667085;
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .site-id { display: flex; align-items: center; gap: 8px; }
+
+    .mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+
+    .site-title { font-weight: 600; font-size: 14px; }
+    .site-sub { font-size: 11px; color: var(--ink-muted); }
+
+    .top-right { display: flex; align-items: center; gap: 8px; }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 3px 9px;
+    }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+
+    .lang-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .hero {
+      border-color: #bfdbfe;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    }
+
+    .hero-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .hero-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .alt-note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .pill-green { background: var(--green-bg); color: #166534; }
+    .pill-amber { background: var(--amber-bg); color: #92400e; }
+    .pill-red   { background: var(--red-bg);   color: #991b1b; }
+    .pill-neutral { background: #f1f5f9; color: var(--ink-secondary); }
+
+    .avoid-box {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      background: var(--red-bg);
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+    }
+    .avoid-box.visible { display: flex; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title { font-size: 13px; font-weight: 600; }
+    .section-hint { font-size: 11px; color: var(--ink-muted); }
+
+    #miniMap {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .tap-info {
+      margin-top: 10px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hall-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .hall-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .hall-item.best { border-color: #93c5fd; background: #fafcff; }
+    .hall-item.selected { border-color: var(--ink); }
+
+    .hall-name { font-weight: 600; font-size: 13.5px; margin-bottom: 2px; }
+    .hall-sub { font-size: 12px; color: var(--ink-muted); }
+
+    .hall-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .temp-read {
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .bars { display: inline-flex; gap: 3px; }
+    .bar { width: 12px; height: 4px; border-radius: 2px; background: #e2e8f0; }
+    .bar.on-green { background: var(--green); }
+    .bar.on-amber { background: var(--amber); }
+    .bar.on-red   { background: var(--red); }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--ink-muted);
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="site-id">
+        <div class="mark">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1.5L11 10.5H1L6 1.5Z" stroke="white" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="site-title" id="tSite">Museum East Wing</div>
+          <div class="site-sub" id="tSub">Live Gallery Comfort Guide</div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <span class="live-pill">
+          <span class="dot dot-green" id="connDot"></span>
+          <span id="connLabel">Live</span>
+        </span>
+        <button class="lang-btn" id="langBtn" onclick="toggleLang()">عربي</button>
+      </div>
+    </header>
+
+    <section class="card hero">
+      <div class="hero-label" id="tRecLabel">Suggested Next Gallery</div>
+      <div class="hero-name" id="recName">—</div>
+      <div class="hero-meta" id="recMeta"></div>
+      <div class="alt-note" id="altNote"></div>
+    </section>
+
+    <div class="avoid-box" id="avoidBox">
+      <span class="dot dot-red"></span>
+      <span id="avoidText"></span>
+    </div>
+
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title" id="tMapTitle">Gallery Map</span>
+        <span class="section-hint" id="tMapHint">Tap a hall for details</span>
+      </div>
+      <canvas id="miniMap"></canvas>
+      <div class="tap-info" id="tapInfo"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <span class="section-title" id="tListTitle">All Galleries</span>
+        <span class="section-hint" id="tListHint">Quietest first</span>
+      </div>
+      <div class="hall-list" id="hallList"></div>
+    </section>
+
+    <div class="footer-note" id="tFooter">ZonePulse · Opened via ticket QR · No app download needed</div>
+  </div>
+
+  <script>
+    const COPY = {
+      en: {
+        site: 'Museum East Wing',
+        sub: 'Live Gallery Comfort Guide',
+        live: 'Live',
+        demo: 'Demo',
+        recLabel: 'Suggested Next Gallery (Load-Balanced)',
+        alsoQuiet: 'Also calm:',
+        mapTitle: 'Gallery Map',
+        mapHint: 'Tap a hall for details',
+        listTitle: 'All Galleries',
+        listHint: 'Quietest first',
+        footer: 'ZonePulse · Opened via ticket QR · No app download needed',
+        bestBadge: 'Recommended for you',
+        avoidPrefix: 'Crowded / warm right now:',
+        levels: { Normal: 'Quiet & Cool', Busy: 'Moderate', Alert: 'Crowded / Warm', Stale: 'Updating' },
+        corridor: 'CONCOURSE',
+        langToggle: 'عربي'
+      },
+      ar: {
+        site: 'المتحف · الجناح الشرقي',
+        sub: 'دليل الزحام والحرارة المباشر',
+        live: 'مباشر',
+        demo: 'تجريبي',
+        recLabel: 'أفضل قاعة تبدأ بها الآن (موزعة تلقائياً)',
+        alsoQuiet: 'قاعات هادئة أخرى:',
+        mapTitle: 'خريطة القاعات',
+        mapHint: 'اضغط على أي قاعة للتفاصيل',
+        listTitle: 'كل القاعات',
+        listHint: 'مرتبة من الأهدى',
+        footer: 'ZonePulse · يعمل عبر QR التذكرة · بدون تحميل أي تطبيق',
+        bestBadge: 'مقترحة لك الآن',
+        avoidPrefix: 'مزدحم حالياً:',
+        levels: { Normal: 'هادئ ومعتدل', Busy: 'متوسط الزحام', Alert: 'مزدحم / دافئ', Stale: 'جارِ التحديث' },
+        corridor: 'الممر الرئيسي',
+        langToggle: 'EN'
+      }
+    };
+
+    let lang = 'en';
+    let selectedId = 'node_06';
+    let serverRecommendedId = null;
+    let serverAlternativeIds = [];
+    let visitorSlot = null;
+
+    let zones = [
+      { id: 'node_01', name: 'Tutankhamun Gallery',     name_ar: 'قاعة توت عنخ آمون',        rh_limit: 62, cap: 45, crowd: 19, temp: 24.8, hum: 50, stale: false },
+      { id: 'node_02', name: 'Royal Mummies Annex',     name_ar: 'جناح المومياوات الملكية',  rh_limit: 58, cap: 35, crowd: 16, temp: 23.4, hum: 47, stale: false },
+      { id: 'node_03', name: 'Papyrus & Textiles Hall', name_ar: 'قاعة البردي والمنسوجات',   rh_limit: 58, cap: 40, crowd: 12, temp: 22.6, hum: 44, stale: false },
+      { id: 'node_04', name: 'Khufu Boat Pavilion',     name_ar: 'جناح مركب خوفو',           rh_limit: 62, cap: 60, crowd: 22, temp: 24.1, hum: 48, stale: false },
+      { id: 'node_05', name: 'Grand Atrium',            name_ar: 'الفناء الرئيسي',           rh_limit: 70, cap: 85, crowd: 31, temp: 24.5, hum: 46, stale: false },
+      { id: 'node_06', name: 'Old Kingdom Statuary',    name_ar: 'قاعة تماثيل الدولة القديمة', rh_limit: 68, cap: 55, crowd: 10, temp: 22.2, hum: 42, stale: false }
+    ];
+
+    const COORDS = {
+      node_01: { x: 20,  y: 18,  w: 116, h: 78 },
+      node_02: { x: 146, y: 18,  w: 116, h: 78 },
+      node_03: { x: 272, y: 18,  w: 116, h: 78 },
+      node_04: { x: 20,  y: 124, w: 116, h: 78 },
+      node_05: { x: 146, y: 124, w: 116, h: 78 },
+      node_06: { x: 272, y: 124, w: 116, h: 78 }
+    };
+
+    const isHttp = window.location.protocol.startsWith('http');
+    function zName(z) { return lang === 'ar' ? (z.name_ar || z.name) : z.name; }
+
+    function score(z) {
+      if (z.stale) return { score: 1, level: 'Stale', fill: '#f1f5f9', stroke: '#cbd5e1', pill: 'pill-neutral', barCls: '', bars: 0 };
+      const occ = z.crowd / Math.max(1, z.cap);
+      const rhLimit = z.rh_limit || 65;
+      const s = Math.min(1, occ * 0.58 + Math.max(0, (z.temp - 22) / 13) * 0.22 + Math.max(0, (z.hum - 42) / Math.max(10, rhLimit - 42)) * 0.20);
+      if (s >= 0.72 || occ >= 0.80 || z.temp >= 31 || z.hum >= rhLimit + 5) {
+        return { score: s, level: 'Alert', fill: 'rgba(220, 38, 38, 0.14)', stroke: '#dc2626', pill: 'pill-red', barCls: 'on-red', bars: 3 };
+      }
+      if (s >= 0.46 || z.temp >= 27.5 || z.hum >= rhLimit) {
+        return { score: s, level: 'Busy', fill: 'rgba(217, 119, 6, 0.14)', stroke: '#d97706', pill: 'pill-amber', barCls: 'on-amber', bars: 2 };
+      }
+      return { score: s, level: 'Normal', fill: 'rgba(22, 163, 74, 0.12)', stroke: '#16a34a', pill: 'pill-green', barCls: 'on-green', bars: 1 };
+    }
+
+    const canvas = document.getElementById('miniMap');
+    const ctx = canvas.getContext('2d');
+    const MW = 408, MH = 220;
+
+    function initCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = MW * dpr;
+      canvas.height = MH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    initCanvas();
+
+    function drawMiniMap(recId) {
+      const t = COPY[lang];
+      ctx.clearRect(0, 0, MW, MH);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, MW, MH);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(20, 96, 368, 28);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 9px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.corridor, MW / 2, 113);
+
+      zones.forEach(z => {
+        const c = COORDS[z.id];
+        if (!c) return;
+        const st = score(z);
+        const isRec = z.id === recId;
+        const isSel = z.id === selectedId;
+
+        ctx.fillStyle = st.fill;
+        ctx.fillRect(c.x, c.y, c.w, c.h);
+
+        ctx.strokeStyle = isRec ? '#2563eb' : (isSel ? '#101828' : st.stroke);
+        ctx.lineWidth = isRec ? 2.4 : (isSel ? 2 : 1.2);
+        ctx.strokeRect(c.x, c.y, c.w, c.h);
+
+        ctx.fillStyle = '#101828';
+        ctx.font = '600 10px -apple-system, Tahoma, sans-serif';
+        ctx.textAlign = 'center';
+        const label = zName(z);
+        ctx.fillText(label.length > 17 ? label.slice(0, 16) + '…' : label, c.x + c.w / 2, c.y + 34);
+
+        ctx.fillStyle = '#475467';
+        ctx.font = '500 10.5px ui-monospace, monospace';
+        ctx.fillText(`${Math.round(z.temp)}°C`, c.x + c.w / 2, c.y + 52);
+
+        if (isRec) {
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.arc(c.x + c.w - 10, c.y + 10, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (MW / rect.width);
+      const y = (e.clientY - rect.top) * (MH / rect.height);
+      const hit = zones.find(z => {
+        const c = COORDS[z.id];
+        return c && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+      });
+      if (hit) {
+        selectedId = hit.id;
+        renderUI();
+      }
+    });
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'ar' : 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      renderUI();
+    }
+
+    function renderUI() {
+      const t = COPY[lang];
+      document.getElementById('tSite').textContent = t.site;
+      document.getElementById('tSub').textContent = t.sub;
+      document.getElementById('tRecLabel').textContent = t.recLabel;
+      document.getElementById('tMapTitle').textContent = t.mapTitle;
+      document.getElementById('tMapHint').textContent = t.mapHint;
+      document.getElementById('tListTitle').textContent = t.listTitle;
+      document.getElementById('tListHint').textContent = t.listHint;
+      document.getElementById('tFooter').textContent = t.footer;
+      document.getElementById('langBtn').textContent = t.langToggle;
+
+      const sorted = zones.map(z => ({ ...z, ...score(z) })).sort((a, b) => a.score - b.score);
+      const recObj = sorted.find(z => z.id === serverRecommendedId) || sorted[0];
+      const recId = recObj.id;
+
+      document.getElementById('recName').textContent = zName(recObj);
+      document.getElementById('recMeta').innerHTML = `
+        <span class="pill ${recObj.pill}">${t.levels[recObj.level]}</span>
+        <span class="pill pill-neutral">${recObj.temp.toFixed(1)}°C</span>
+        <span class="pill pill-neutral">${Math.round(recObj.hum)}% RH</span>
+      `;
+
+      const alts = serverAlternativeIds.length
+        ? sorted.filter(z => serverAlternativeIds.includes(z.id))
+        : sorted.filter(z => z.id !== recId && z.level === 'Normal').slice(0, 2);
+      document.getElementById('altNote').textContent = alts.length
+        ? `${t.alsoQuiet} ${alts.map(z => zName(z)).join(' · ')}`
+        : '';
+
+      const crowded = sorted.filter(z => z.level === 'Alert');
+      const avoidBox = document.getElementById('avoidBox');
+      if (crowded.length > 0) {
+        avoidBox.classList.add('visible');
+        document.getElementById('avoidText').textContent =
+          `${t.avoidPrefix} ${crowded.map(z => `${zName(z)} (${Math.round(z.temp)}°C)`).join(' · ')}`;
+      } else {
+        avoidBox.classList.remove('visible');
+      }
+
+      const sel = sorted.find(z => z.id === selectedId) || recObj;
+      document.getElementById('tapInfo').innerHTML = `
+        <strong>${zName(sel)}</strong>
+        <span class="pill ${sel.pill}">${t.levels[sel.level]} · ${Math.round(sel.temp)}°C</span>
+      `;
+
+      document.getElementById('hallList').innerHTML = sorted.map(z => {
+        const barHtml = [1, 2, 3].map(n => `<span class="bar ${n <= z.bars ? z.barCls : ''}"></span>`).join('');
+        return `
+          <div class="hall-item ${z.id === recId ? 'best' : ''} ${z.id === selectedId ? 'selected' : ''}" onclick="pickHall('${z.id}')">
+            <div>
+              <div class="hall-name">${zName(z)}</div>
+              <div class="hall-sub">${t.levels[z.level]}${z.id === recId ? ' · ' + t.bestBadge : ''}</div>
+            </div>
+            <div class="hall-right">
+              <span class="temp-read">${Math.round(z.temp)}°C</span>
+              <div class="bars">${barHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      drawMiniMap(recId);
+    }
+
+    function pickHall(id) { selectedId = id; renderUI(); }
+
+    async function initSlot() {
+      if (!isHttp) return;
+      try {
+        const res = await fetch('/api/tourist-slot');
+        if (res.ok) {
+          const data = await res.json();
+          visitorSlot = data.slot;
+        }
+      } catch {}
+    }
+
+    async function syncData() {
+      const t = COPY[lang];
+      if (isHttp) {
+        try {
+          const q = visitorSlot !== null ? `?slot=${visitorSlot}` : '';
+          const res = await fetch(`/api/state${q}`);
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          zones = data.nodes;
+          serverRecommendedId = data.recommended_id;
+          serverAlternativeIds = data.alternative_ids || [];
+          document.getElementById('connDot').className = 'dot dot-green';
+          document.getElementById('connLabel').textContent = t.live;
+          renderUI();
+          return;
+        } catch {
+          document.getElementById('connDot').className = 'dot dot-amber';
+          document.getElementById('connLabel').textContent = t.demo;
+        }
+      } else {
+        document.getElementById('connDot').className = 'dot dot-amber';
+        document.getElementById('connLabel').textContent = t.demo;
+        zones.forEach(z => {
+          z.crowd = Math.max(2, Math.min(z.cap + 5, z.crowd + Math.round((Math.random() - 0.48) * 2)));
+          z.temp = +(z.temp + (Math.random() - 0.5) * 0.2).toFixed(1);
+        });
+      }
+      renderUI();
+    }
+
+    initSlot().then(() => {
+      syncData();
+      setInterval(syncData, 2000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZonePulse Admin — Museum East Wing</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #fafbfc;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --ink: #101828;
+      --ink-secondary: #475467;
+      --ink-muted: #667085;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --blue: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 10px; }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+
+    .title { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+    .divider-slash { color: var(--border-strong); }
+    .site-name { color: var(--ink-muted); font-size: 13px; }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .header-stats strong { color: var(--ink); font-weight: 600; margin-right: 3px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+    }
+
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-primary:hover { background: #1d2939; }
+    .btn-active-tag { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+    }
+
+    .alert-strip {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .alert-strip.visible { display: flex; }
+
+    .alert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .alert-left { display: flex; align-items: center; gap: 8px; color: #991b1b; }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .dot-green { background: var(--green); }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-gray { background: #94a3b8; }
+
+    .route-chip {
+      font-weight: 500;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      border: 1px solid;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .grid { grid-template-columns: 1fr; }
+      .header-stats { display: none; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+
+    .scale-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .scale-gradient {
+      width: 84px;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #22c55e 0%, #f59e0b 55%, #ef4444 100%);
+    }
+
+    .canvas-wrap {
+      padding: 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #floorCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .zone-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .zone-table th {
+      text-align: left;
+      padding: 9px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .zone-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .zone-table tr:last-child td { border-bottom: none; }
+    .zone-table tbody tr { cursor: pointer; transition: background 0.12s; }
+    .zone-table tbody tr:hover { background: #f9fafb; }
+    .zone-table tbody tr.selected { background: #f2f4f7; }
+
+    .zone-label { font-weight: 500; color: var(--ink); }
+    .node-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-left: 6px;
+    }
+
+    .src-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .src-live { background: #dcfce7; color: #166534; }
+    .src-sim { background: #f1f5f9; color: #64748b; }
+    .src-stale { background: #fee2e2; color: #991b1b; }
+
+    .status-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .inspector-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-box span { display: block; font-size: 11px; color: var(--ink-muted); margin-bottom: 3px; }
+    .metric-box strong { font-size: 17px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+
+    .conservation-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12px;
+    }
+    .conservation-box.warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .cons-sub { font-size: 11px; color: var(--ink-muted); display: block; margin-top: 2px; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #trendCanvas { width: 100%; height: 135px; display: block; }
+
+    .chart-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    .control-group {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-item { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .slider-item label { width: 68px; color: var(--ink-secondary); }
+    .slider-item input[type="range"] { flex: 1; accent-color: var(--ink); cursor: pointer; }
+    .slider-item output {
+      width: 44px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .link-btn {
+      border: none;
+      background: none;
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .api-box {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .api-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .api-status {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="logo-mark">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M6 1.5L11 10.5H1L6 1.5Z" stroke="white" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="title">ZonePulse Ops</span>
+      <span class="divider-slash">/</span>
+      <span class="site-name">Museum East Wing</span>
+    </div>
+
+    <div class="header-stats">
+      <span><strong id="statTotal">0</strong> est. devices</span>
+      <span><strong id="statTemp">0.0°C</strong> avg</span>
+      <span><strong id="statHum">0%</strong> RH</span>
+      <span id="statNodes"><strong>6</strong> sim</span>
+    </div>
+
+    <div class="header-actions">
+      <div class="segmented">
+        <button class="seg-btn" id="btnLocal" onclick="setMode('local')">Local</button>
+        <button class="seg-btn" id="btnServer" onclick="setMode('server')">Server</button>
+      </div>
+      <button class="btn" id="btnDemoCap" onclick="toggleDemoCap()" title="Switch Tutankhamun Gallery capacity to 5 for live table ESP32 demo">Table Cap: 45</button>
+      <button class="btn btn-primary" onclick="triggerSpike()">Simulate Rush</button>
+      <a class="btn" href="tourist.html" id="touristLink" target="_blank">Tourist QR View</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="alert-strip" id="alertStrip"></div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Gallery Floorplan · Crowd &amp; Microclimate Stress</span>
+          <div class="scale-bar">
+            <span>Calm</span>
+            <div class="scale-gradient"></div>
+            <span>Alert</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="floorCanvas"></canvas>
+        </div>
+
+        <table class="zone-table">
+          <thead>
+            <tr>
+              <th>Gallery</th>
+              <th>Source</th>
+              <th>Status</th>
+              <th>Est. Dev</th>
+              <th>Load</th>
+              <th>Temp</th>
+              <th>RH (Limit)</th>
+            </tr>
+          </thead>
+          <tbody id="zoneTableBody"></tbody>
+        </table>
+      </section>
+
+      <aside class="card">
+        <div class="card-head">
+          <div>
+            <span class="card-title" id="selName">Tutankhamun Gallery</span>
+            <span class="node-code" id="selCode">node_01</span>
+          </div>
+          <span class="status-cell" id="selStatus"></span>
+        </div>
+
+        <div class="inspector-body">
+          <div class="metric-row">
+            <div class="metric-box">
+              <span>Est. Devices</span>
+              <strong id="selCrowd">0</strong>
+            </div>
+            <div class="metric-box">
+              <span>Temp</span>
+              <strong id="selTemp">0°C</strong>
+            </div>
+            <div class="metric-box">
+              <span>Humidity</span>
+              <strong id="selHum">0%</strong>
+            </div>
+          </div>
+
+          <div class="conservation-box" id="consBox">
+            <div>
+              <strong id="consMaterial">Gilded Wood &amp; Pigments</strong>
+              <span class="cons-sub" id="consLimit">Safe RH limit: ≤ 62%</span>
+            </div>
+            <div style="text-align:right; font-variant-numeric:tabular-nums;">
+              <strong id="consDew">13.8°C</strong>
+              <span class="cons-sub">Dew Point</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">
+              <span>Recent Trend</span>
+              <div class="chart-legend">
+                <span style="color:#101828;">— Devices</span>
+                <span style="color:#2563eb;">— Temp</span>
+              </div>
+            </div>
+            <canvas id="trendCanvas"></canvas>
+          </div>
+
+          <div class="control-group">
+            <div class="section-label" style="margin-bottom:2px;">
+              <span>Manual Override (Demo)</span>
+              <button class="link-btn" onclick="resetAll()">Reset all</button>
+            </div>
+            <div class="slider-item">
+              <label>Devices</label>
+              <input type="range" id="inCrowd" min="0" max="80" oninput="applyOverride()" />
+              <output id="outCrowd">0</output>
+            </div>
+            <div class="slider-item">
+              <label>Temp</label>
+              <input type="range" id="inTemp" min="18" max="38" step="0.5" oninput="applyOverride()" />
+              <output id="outTemp">0°C</output>
+            </div>
+            <div class="slider-item">
+              <label>Humidity</label>
+              <input type="range" id="inHum" min="25" max="85" oninput="applyOverride()" />
+              <output id="outHum">0%</output>
+            </div>
+          </div>
+
+          <div class="api-box" id="apiBox">
+            <div class="section-label" style="margin-bottom:0;">Backend API</div>
+            <input class="api-input" id="apiBase" value="http://localhost:8000" />
+            <div class="api-status" id="apiStatus">
+              <span class="dot dot-amber"></span>
+              <span>Connecting...</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const ROUTE_PALETTE = [
+      { stroke: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', text: '#1d4ed8' },
+      { stroke: '#0d9488', bg: '#f0fdfa', border: '#99f6e4', text: '#0f766e' },
+      { stroke: '#4f46e5', bg: '#eef2ff', border: '#c7d2fe', text: '#4338ca' }
+    ];
+
+    let zones = [
+      { id: 'node_01', name: 'Tutankhamun Gallery',    material: 'Gilded Wood & Pigments', rh_limit: 62, x: 42,  y: 36,  w: 224, h: 150, door: 'bottom', default_cap: 45, cap: 45, crowd: 19, temp: 24.8, hum: 50, source: 'SIM', stale: false, history: [] },
+      { id: 'node_02', name: 'Royal Mummies Annex',    material: 'Organic / Strict Climate', rh_limit: 58, x: 288, y: 36,  w: 224, h: 150, door: 'bottom', default_cap: 35, cap: 35, crowd: 16, temp: 23.4, hum: 47, source: 'SIM', stale: false, history: [] },
+      { id: 'node_03', name: 'Papyrus & Textiles Hall', material: 'Fragile Fibers',         rh_limit: 58, x: 534, y: 36,  w: 224, h: 150, door: 'bottom', default_cap: 40, cap: 40, crowd: 12, temp: 22.6, hum: 44, source: 'SIM', stale: false, history: [] },
+      { id: 'node_04', name: 'Khufu Boat Pavilion',    material: 'Cedar Wood',             rh_limit: 62, x: 42,  y: 244, w: 224, h: 150, door: 'top',    default_cap: 60, cap: 60, crowd: 22, temp: 24.1, hum: 48, source: 'SIM', stale: false, history: [] },
+      { id: 'node_05', name: 'Grand Atrium',           material: 'Open Stone Hall',        rh_limit: 70, x: 288, y: 244, w: 224, h: 150, door: 'top',    default_cap: 85, cap: 85, crowd: 31, temp: 24.5, hum: 46, source: 'SIM', stale: false, history: [] },
+      { id: 'node_06', name: 'Old Kingdom Statuary',   material: 'Limestone & Granite',    rh_limit: 68, x: 534, y: 244, w: 224, h: 150, door: 'top',    default_cap: 55, cap: 55, crowd: 10, temp: 22.2, hum: 42, source: 'SIM', stale: false, history: [] }
+    ];
+
+    zones.forEach(z => {
+      for (let i = 0; i < 20; i++) {
+        z.history.push({
+          crowd: Math.max(2, Math.round(z.crowd + (Math.random() - 0.5) * 5)),
+          temp: +(z.temp + (Math.random() - 0.5) * 0.8).toFixed(1)
+        });
+      }
+    });
+
+    const HOTSPOTS = [
+      { ox: 0.34, oy: 0.50, r: 0.56 },
+      { ox: 0.66, oy: 0.50, r: 0.54 },
+      { ox: 0.50, oy: 0.52, r: 0.64 }
+    ];
+
+    let routes = [];
+    let selectedId = 'node_01';
+    let demoCapEnabled = false;
+    let dashOffset = 0;
+
+    const isHttp = window.location.protocol.startsWith('http');
+    let mode = isHttp ? 'server' : 'local';
+    if (isHttp) {
+      document.getElementById('apiBase').value = window.location.origin;
+      document.getElementById('touristLink').href = '/tourist';
+    }
+
+    function computeDewPoint(t, rh) {
+      const r = Math.max(1, Math.min(100, rh));
+      const a = 17.625, b = 243.04;
+      const g = Math.log(r / 100) + (a * t) / (b + t);
+      return +((b * g) / (a - g)).toFixed(1);
+    }
+
+    function evaluateZone(z) {
+      const dew_point = z.dew_point !== undefined ? z.dew_point : computeDewPoint(z.temp, z.hum);
+      const rhLimit = z.rh_limit || 65;
+      if (z.stale) return { score: 0, load_pct: 0, dew_point, conservation_risk: false, level: 'Stale', dot: 'dot-gray', color: '#94a3b8' };
+
+      const occ = z.crowd / Math.max(1, z.cap);
+      const tS = Math.max(0, (z.temp - 22) / 13);
+      const hS = Math.max(0, (z.hum - 42) / Math.max(10, rhLimit - 42));
+      const score = Math.min(1, occ * 0.58 + tS * 0.22 + hS * 0.20);
+      const load_pct = Math.round(occ * 100);
+      const conservation_risk = z.hum >= rhLimit || (z.temp - dew_point) <= 5.5;
+
+      if (score >= 0.72 || occ >= 0.80 || z.temp >= 31 || z.hum >= rhLimit + 5) {
+        return { score, load_pct, dew_point, conservation_risk, level: 'Alert', dot: 'dot-red', color: '#dc2626' };
+      }
+      if (score >= 0.46 || z.temp >= 27.5 || conservation_risk) {
+        return { score, load_pct, dew_point, conservation_risk, level: 'Busy', dot: 'dot-amber', color: '#d97706' };
+      }
+      return { score, load_pct, dew_point, conservation_risk, level: 'Normal', dot: 'dot-green', color: '#16a34a' };
+    }
+
+    function computeLocalRoutes() {
+      const ranked = zones.map(z => ({ ...z, ...evaluateZone(z) }));
+      const alerts = ranked.filter(r => r.level === 'Alert').sort((a, b) => b.score - a.score);
+      if (!alerts.length) return [];
+      const cands = ranked.filter(r => r.level === 'Normal' || r.level === 'Busy');
+      if (!cands.length) return [];
+
+      const vCrowd = {};
+      cands.forEach(c => { vCrowd[c.id] = c.crowd; });
+
+      const out = [];
+      alerts.forEach(src => {
+        let best = null, bestCost = Infinity;
+        cands.forEach(c => {
+          if (c.id === src.id) return;
+          const projOcc = vCrowd[c.id] / Math.max(1, c.cap);
+          const hS = Math.max(0, (c.hum - 42) / Math.max(10, (c.rh_limit || 65) - 42));
+          const projScore = projOcc * 0.58 + Math.max(0, (c.temp - 22) / 13) * 0.22 + hS * 0.20;
+          const distPenalty = Math.abs(c.x - src.x) / 800 * 0.12;
+          const cost = projScore + distPenalty;
+          if (cost < bestCost) { bestCost = cost; best = c; }
+        });
+        if (best) {
+          out.push({ from_id: src.id, from_name: src.name, to_id: best.id, to_name: best.name });
+          vCrowd[best.id] += Math.max(10, Math.floor(src.crowd * 0.35));
+        }
+      });
+      return out;
+    }
+
+    const floorCanvas = document.getElementById('floorCanvas');
+    const fctx = floorCanvas.getContext('2d');
+    const LOGICAL_W = 800, LOGICAL_H = 430;
+
+    function setupCanvas(canvas, ctx, w, h) {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    setupCanvas(floorCanvas, fctx, LOGICAL_W, LOGICAL_H);
+
+    function drawWallWithDoor(x, y, w, h, doorSide) {
+      const doorW = 48;
+      const cx = x + w / 2;
+      fctx.beginPath();
+      if (doorSide === 'bottom') {
+        fctx.moveTo(cx - doorW / 2, y + h);
+        fctx.lineTo(x, y + h);
+        fctx.lineTo(x, y);
+        fctx.lineTo(x + w, y);
+        fctx.lineTo(x + w, y + h);
+        fctx.lineTo(cx + doorW / 2, y + h);
+      } else {
+        fctx.moveTo(cx - doorW / 2, y);
+        fctx.lineTo(x, y);
+        fctx.lineTo(x, y + h);
+        fctx.lineTo(x + w, y + h);
+        fctx.lineTo(x + w, y);
+        fctx.lineTo(cx + doorW / 2, y);
+      }
+      fctx.stroke();
+    }
+
+    function renderFloorplan() {
+      dashOffset = (dashOffset + 0.45) % 24;
+      fctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      fctx.fillStyle = '#ffffff';
+      fctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      fctx.fillStyle = '#e5e7eb';
+      for (let gx = 20; gx < LOGICAL_W; gx += 24) {
+        for (let gy = 20; gy < LOGICAL_H; gy += 24) {
+          fctx.fillRect(gx, gy, 1.2, 1.2);
+        }
+      }
+
+      fctx.fillStyle = '#f8fafc';
+      fctx.fillRect(42, 186, 716, 58);
+
+      fctx.strokeStyle = '#cbd5e1';
+      fctx.lineWidth = 1.5;
+      fctx.beginPath();
+      fctx.moveTo(42, 186); fctx.lineTo(42, 244);
+      fctx.moveTo(758, 186); fctx.lineTo(758, 244);
+      fctx.stroke();
+
+      fctx.fillStyle = '#cbd5e1';
+      fctx.font = '600 9.5px -apple-system, sans-serif';
+      fctx.textAlign = 'left';
+      fctx.fillText('CENTRAL CONCOURSE', 52, 218);
+      fctx.fillStyle = '#94a3b8';
+      fctx.textAlign = 'right';
+      fctx.fillText('N ↑', 778, 24);
+
+      zones.forEach(z => {
+        const st = evaluateZone(z);
+        const isSel = z.id === selectedId;
+
+        fctx.save();
+        fctx.beginPath();
+        fctx.rect(z.x, z.y, z.w, z.h);
+        fctx.clip();
+
+        fctx.fillStyle = '#ffffff';
+        fctx.fillRect(z.x, z.y, z.w, z.h);
+
+        if (!z.stale) {
+          const intensity = Math.max(0.22, Math.min(0.88, st.score + 0.12));
+          HOTSPOTS.forEach(hs => {
+            const hx = z.x + hs.ox * z.w;
+            const hy = z.y + hs.oy * z.h;
+            const rad = hs.r * z.w * (0.72 + st.score * 0.35);
+            const grad = fctx.createRadialGradient(hx, hy, 4, hx, hy, rad);
+
+            if (st.level === 'Alert') {
+              grad.addColorStop(0, `rgba(220, 38, 38, ${0.42 * intensity})`);
+              grad.addColorStop(0.55, `rgba(245, 158, 11, ${0.20 * intensity})`);
+              grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            } else if (st.level === 'Busy') {
+              grad.addColorStop(0, `rgba(217, 119, 6, ${0.34 * intensity})`);
+              grad.addColorStop(0.6, `rgba(251, 191, 36, ${0.14 * intensity})`);
+              grad.addColorStop(1, 'rgba(217, 119, 6, 0)');
+            } else {
+              grad.addColorStop(0, `rgba(22, 163, 74, ${0.24 * intensity})`);
+              grad.addColorStop(0.65, `rgba(34, 197, 94, ${0.09 * intensity})`);
+              grad.addColorStop(1, 'rgba(22, 163, 74, 0)');
+            }
+            fctx.fillStyle = grad;
+            fctx.fillRect(z.x, z.y, z.w, z.h);
+          });
+        }
+        fctx.restore();
+
+        fctx.strokeStyle = isSel ? '#101828' : (st.level === 'Alert' ? '#dc2626' : '#94a3b8');
+        fctx.lineWidth = isSel ? 2.4 : (st.level === 'Alert' ? 2 : 1.5);
+        drawWallWithDoor(z.x, z.y, z.w, z.h, z.door);
+
+        const isTopRow = z.door === 'bottom';
+        const titleY = isTopRow ? z.y + 22 : z.y + z.h - 32;
+        const statsY = isTopRow ? z.y + 39 : z.y + z.h - 14;
+        const dotY   = isTopRow ? z.y + 18 : z.y + z.h - 36;
+
+        fctx.fillStyle = '#101828';
+        fctx.font = '600 11.5px -apple-system, sans-serif';
+        fctx.textAlign = 'left';
+        fctx.fillText(z.name, z.x + 12, titleY);
+
+        fctx.fillStyle = st.color;
+        fctx.beginPath();
+        fctx.arc(z.x + z.w - 14, dotY, 4, 0, Math.PI * 2);
+        fctx.fill();
+
+        if (z.source === 'LIVE') {
+          fctx.fillStyle = z.stale ? '#fee2e2' : '#dcfce7';
+          fctx.fillRect(z.x + z.w - 58, dotY - 7, 36, 14);
+          fctx.fillStyle = z.stale ? '#991b1b' : '#166534';
+          fctx.font = '700 8.5px ui-monospace, monospace';
+          fctx.textAlign = 'center';
+          fctx.fillText(z.stale ? 'STALE' : 'LIVE', z.x + z.w - 40, dotY + 3);
+        }
+
+        fctx.fillStyle = '#334155';
+        fctx.font = '500 11px ui-monospace, SFMono-Regular, monospace';
+        fctx.textAlign = 'left';
+        fctx.fillText(
+          z.stale ? 'Offline / no signal' : `${z.crowd} dev · ${z.temp.toFixed(1)}°C · ${Math.round(z.hum)}%`,
+          z.x + 12,
+          statsY
+        );
+      });
+
+      if (routes.length > 0) {
+        const destHits = {};
+        const spacing = routes.length === 1 ? 0 : (routes.length === 2 ? 18 : 13);
+        const startY = 215 - ((routes.length - 1) * spacing) / 2;
+
+        routes.forEach((r, idx) => {
+          const f = zones.find(z => z.id === r.from_id);
+          const t = zones.find(z => z.id === r.to_id);
+          if (!f || !t) return;
+
+          const pal = ROUTE_PALETTE[idx % ROUTE_PALETTE.length];
+          destHits[t.id] = (destHits[t.id] || 0) + 1;
+          const xOffset = destHits[t.id] > 1 ? (destHits[t.id] - 1) * 10 : 0;
+
+          const fx = f.x + f.w / 2;
+          const fy = f.door === 'bottom' ? f.y + f.h - 46 : f.y + 46;
+          const tx = t.x + t.w / 2 + xOffset;
+          const ty = t.door === 'bottom' ? t.y + t.h - 46 : t.y + 46;
+          const laneY = startY + idx * spacing;
+
+          fctx.save();
+          fctx.beginPath();
+          fctx.moveTo(fx, fy);
+          fctx.lineTo(fx, laneY);
+          fctx.lineTo(tx, laneY);
+          fctx.lineTo(tx, ty);
+          fctx.strokeStyle = pal.stroke;
+          fctx.lineWidth = 2.6;
+          fctx.lineJoin = 'round';
+          fctx.setLineDash([7, 5]);
+          fctx.lineDashOffset = -dashOffset;
+          fctx.stroke();
+
+          fctx.setLineDash([]);
+          fctx.fillStyle = pal.stroke;
+          const dir = t.door === 'bottom' ? -1 : 1;
+          fctx.beginPath();
+          fctx.moveTo(tx, ty + dir * 4);
+          fctx.lineTo(tx - 5, ty - dir * 5);
+          fctx.lineTo(tx + 5, ty - dir * 5);
+          fctx.closePath();
+          fctx.fill();
+
+          fctx.beginPath();
+          fctx.arc(fx, fy, 4, 0, Math.PI * 2);
+          fctx.fill();
+          fctx.restore();
+        });
+      }
+
+      requestAnimationFrame(renderFloorplan);
+    }
+
+    floorCanvas.addEventListener('click', (e) => {
+      const rect = floorCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (LOGICAL_W / rect.width);
+      const y = (e.clientY - rect.top) * (LOGICAL_H / rect.height);
+      const hit = zones.find(z => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
+      if (hit) {
+        selectedId = hit.id;
+        syncUI();
+      }
+    });
+
+    const trendCanvas = document.getElementById('trendCanvas');
+    const tctx = trendCanvas.getContext('2d');
+    const CHART_W = 318, CHART_H = 135;
+    setupCanvas(trendCanvas, tctx, CHART_W, CHART_H);
+
+    function renderChart() {
+      const z = zones.find(i => i.id === selectedId);
+      const hist = z.history || [];
+      tctx.clearRect(0, 0, CHART_W, CHART_H);
+
+      const pad = { l: 26, r: 8, t: 10, b: 16 };
+      const pw = CHART_W - pad.l - pad.r;
+      const ph = CHART_H - pad.t - pad.b;
+
+      tctx.strokeStyle = '#f1f5f9';
+      tctx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = pad.t + (ph / 3) * i;
+        tctx.beginPath(); tctx.moveTo(pad.l, y); tctx.lineTo(CHART_W - pad.r, y); tctx.stroke();
+      }
+
+      if (hist.length < 2) return;
+      const maxC = Math.max(20, ...hist.map(h => h.crowd));
+      const step = pw / (hist.length - 1);
+
+      tctx.beginPath();
+      hist.forEach((p, idx) => {
+        const x = pad.l + idx * step;
+        const y = pad.t + ph - (p.crowd / maxC) * ph;
+        idx === 0 ? tctx.moveTo(x, y) : tctx.lineTo(x, y);
+      });
+      tctx.strokeStyle = '#101828';
+      tctx.lineWidth = 1.8;
+      tctx.stroke();
+
+      tctx.beginPath();
+      hist.forEach((p, idx) => {
+        const x = pad.l + idx * step;
+        const n = Math.max(0, Math.min(1, (p.temp - 18) / 20));
+        const y = pad.t + ph - n * ph;
+        idx === 0 ? tctx.moveTo(x, y) : tctx.lineTo(x, y);
+      });
+      tctx.strokeStyle = '#2563eb';
+      tctx.lineWidth = 1.6;
+      tctx.stroke();
+
+      tctx.fillStyle = '#94a3b8';
+      tctx.font = '10px ui-monospace, monospace';
+      tctx.textAlign = 'right';
+      tctx.fillText(maxC, pad.l - 5, pad.t + 4);
+      tctx.fillText('0', pad.l - 5, pad.t + ph + 3);
+    }
+
+    function syncUI() {
+      const total = zones.reduce((s, z) => s + z.crowd, 0);
+      const avgT = zones.reduce((s, z) => s + z.temp, 0) / zones.length;
+      const avgH = zones.reduce((s, z) => s + z.hum, 0) / zones.length;
+      const liveCount = zones.filter(z => z.source === 'LIVE').length;
+      const simCount = zones.length - liveCount;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statTemp').textContent = avgT.toFixed(1) + '°C';
+      document.getElementById('statHum').textContent = Math.round(avgH) + '%';
+      document.getElementById('statNodes').innerHTML = liveCount > 0
+        ? `<strong style="color:#16a34a;">${liveCount}</strong> live · <strong>${simCount}</strong> sim`
+        : `<strong>${simCount}</strong> sim`;
+
+      const capBtn = document.getElementById('btnDemoCap');
+      capBtn.textContent = demoCapEnabled ? 'Table Cap: 5' : 'Table Cap: 45';
+      capBtn.classList.toggle('btn-active-tag', demoCapEnabled);
+
+      const strip = document.getElementById('alertStrip');
+      if (routes.length > 0) {
+        strip.classList.add('visible');
+        strip.innerHTML = routes.map((r, idx) => {
+          const src = zones.find(z => z.id === r.from_id);
+          const dst = zones.find(z => z.id === r.to_id);
+          const pal = ROUTE_PALETTE[idx % ROUTE_PALETTE.length];
+          return `
+            <div class="alert-row">
+              <div class="alert-left">
+                <span class="dot dot-red"></span>
+                <span><strong>${src.name}</strong> alert (${src.crowd} dev, ${src.temp.toFixed(1)}°C, ${Math.round(src.hum)}% RH)</span>
+              </div>
+              <span class="route-chip" style="color:${pal.text};background:${pal.bg};border-color:${pal.border};">
+                Reroute → ${dst.name} (${dst.crowd} dev · ${dst.temp.toFixed(1)}°C)
+              </span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        strip.classList.remove('visible');
+      }
+
+      document.getElementById('zoneTableBody').innerHTML = zones.map(z => {
+        const st = evaluateZone(z);
+        const srcCls = z.source === 'LIVE' ? (z.stale ? 'src-stale' : 'src-live') : 'src-sim';
+        const srcTxt = z.source === 'LIVE' ? (z.stale ? 'STALE' : 'LIVE') : 'SIM';
+        return `
+          <tr class="${z.id === selectedId ? 'selected' : ''}" onclick="selectZone('${z.id}')">
+            <td><span class="zone-label">${z.name}</span><span class="node-code">${z.id}</span></td>
+            <td><span class="src-tag ${srcCls}">${srcTxt}</span></td>
+            <td><span class="status-cell"><span class="dot ${st.dot}"></span>${st.level}</span></td>
+            <td>${z.crowd}</td>
+            <td>${st.load_pct}%</td>
+            <td>${z.temp.toFixed(1)}°C</td>
+            <td>${Math.round(z.hum)}% <span style="color:#94a3b8;font-size:11px;">/ ${z.rh_limit || 65}%</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const sel = zones.find(z => z.id === selectedId);
+      const st = evaluateZone(sel);
+      document.getElementById('selName').textContent = sel.name;
+      document.getElementById('selCode').textContent = sel.id;
+      document.getElementById('selStatus').innerHTML = `<span class="dot ${st.dot}"></span>${st.level}`;
+      document.getElementById('selCrowd').textContent = sel.crowd;
+      document.getElementById('selTemp').textContent = sel.temp.toFixed(1) + '°C';
+      document.getElementById('selHum').textContent = Math.round(sel.hum) + '%';
+
+      const consBox = document.getElementById('consBox');
+      consBox.classList.toggle('warn', st.conservation_risk);
+      document.getElementById('consMaterial').textContent = sel.material || 'Heritage Zone';
+      document.getElementById('consLimit').textContent = st.conservation_risk
+        ? `RH Alert! Exceeds ≤ ${sel.rh_limit || 65}% safe limit`
+        : `Safe RH limit: ≤ ${sel.rh_limit || 65}%`;
+      document.getElementById('consDew').textContent = st.dew_point.toFixed(1) + '°C';
+
+      document.getElementById('inCrowd').value = sel.crowd;
+      document.getElementById('outCrowd').textContent = sel.crowd;
+      document.getElementById('inTemp').value = sel.temp;
+      document.getElementById('outTemp').textContent = sel.temp.toFixed(1) + '°C';
+      document.getElementById('inHum').value = Math.round(sel.hum);
+      document.getElementById('outHum').textContent = Math.round(sel.hum) + '%';
+
+      renderChart();
+    }
+
+    function selectZone(id) { selectedId = id; syncUI(); }
+    function apiRoot() { return document.getElementById('apiBase').value.replace(/\/+$/, ''); }
+
+    async function applyOverride() {
+      const sel = zones.find(z => z.id === selectedId);
+      sel.crowd = parseInt(document.getElementById('inCrowd').value, 10);
+      sel.temp = parseFloat(document.getElementById('inTemp').value);
+      sel.hum = parseInt(document.getElementById('inHum').value, 10);
+
+      if (mode === 'server') {
+        try {
+          await fetch(`${apiRoot()}/api/admin/override`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ node_id: sel.id, crowd_count: sel.crowd, temperature: sel.temp, humidity: sel.hum })
+          });
+          await pollServer();
+        } catch {}
+      } else {
+        sel.history.push({ crowd: sel.crowd, temp: sel.temp });
+        if (sel.history.length > 24) sel.history.shift();
+        routes = computeLocalRoutes();
+        syncUI();
+      }
+    }
+
+    async function triggerSpike() {
+      if (mode === 'server') {
+        try {
+          await fetch(`${apiRoot()}/api/admin/spike`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+          await pollServer();
+        } catch {}
+        return;
+      }
+      const firstAlert = evaluateZone(zones[0]).level === 'Alert';
+      const target = firstAlert ? zones[1] : zones[0];
+      target.crowd = Math.max(target.cap, Math.round(target.cap * 1.05));
+      target.temp = 32.4;
+      target.hum = 71;
+      target.history.push({ crowd: target.crowd, temp: target.temp });
+      if (target.history.length > 24) target.history.shift();
+      selectedId = target.id;
+      routes = computeLocalRoutes();
+      syncUI();
+    }
+
+    async function resetAll() {
+      if (mode === 'server') {
+        try {
+          await fetch(`${apiRoot()}/api/admin/reset`, { method: 'POST' });
+          await pollServer();
+        } catch {}
+        return;
+      }
+      const base = [[19, 24.8, 50], [16, 23.4, 47], [12, 22.6, 44], [22, 24.1, 48], [31, 24.5, 46], [10, 22.2, 42]];
+      zones.forEach((z, i) => {
+        [z.crowd, z.temp, z.hum] = base[i];
+        z.source = 'SIM'; z.stale = false;
+        z.history.push({ crowd: z.crowd, temp: z.temp });
+        if (z.history.length > 24) z.history.shift();
+      });
+      routes = computeLocalRoutes();
+      syncUI();
+    }
+
+    async function toggleDemoCap() {
+      if (mode === 'server') {
+        try {
+          await fetch(`${apiRoot()}/api/admin/demo-cap`, { method: 'POST' });
+          await pollServer();
+        } catch {}
+        return;
+      }
+      demoCapEnabled = !demoCapEnabled;
+      zones[0].cap = demoCapEnabled ? 5 : zones[0].default_cap;
+      routes = computeLocalRoutes();
+      syncUI();
+    }
+
+    function setMode(next) {
+      mode = next;
+      document.getElementById('btnLocal').classList.toggle('active', mode === 'local');
+      document.getElementById('btnServer').classList.toggle('active', mode === 'server');
+      document.getElementById('apiBox').style.display = mode === 'server' ? 'flex' : 'none';
+      if (mode === 'server') pollServer();
+    }
+
+    async function pollServer() {
+      const statusEl = document.getElementById('apiStatus');
+      try {
+        const res = await fetch(`${apiRoot()}/api/state`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        zones = data.nodes;
+        routes = data.routes || [];
+        demoCapEnabled = !!data.demo_cap_enabled;
+        const t = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        statusEl.innerHTML = `<span class="dot dot-green"></span><span>Connected · synced ${t}</span>`;
+        syncUI();
+      } catch {
+        statusEl.innerHTML = `<span class="dot dot-red"></span><span>Offline — start server.py</span>`;
+      }
+    }
+
+    function tick() {
+      if (mode === 'server') {
+        pollServer();
+        return;
+      }
+      zones.forEach(z => {
+        const d = Math.round((Math.random() - 0.48) * 3);
+        z.crowd = Math.max(2, Math.min(z.cap + 8, z.crowd + d));
+        const targetT = 21.8 + (z.crowd / z.cap) * 8.5;
+        z.temp = +(z.temp + (targetT - z.temp) * 0.1 + (Math.random() - 0.5) * 0.25).toFixed(1);
+        const targetH = 41 + (z.crowd / z.cap) * 24;
+        z.hum = Math.max(30, Math.min(85, z.hum + (targetH - z.hum) * 0.1 + (Math.random() - 0.5)));
+        z.history.push({ crowd: z.crowd, temp: z.temp });
+        if (z.history.length > 24) z.history.shift();
+      });
+      routes = computeLocalRoutes();
+      syncUI();
+    }
+
+    setMode(mode);
+    routes = computeLocalRoutes();
+    syncUI();
+    renderFloorplan();
+    setInterval(tick, 1800);
+  </script>
+</body>
+</html>
